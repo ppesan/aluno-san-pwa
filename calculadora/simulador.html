@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#43933C">
+
+  <title>Simulador de Notas • aluno.san</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --verde: #43933C;
+      --verde-escuro: #006633;
+      --fundo: #F0F4EE;
+      --texto: #181617;
+    }
+
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--verde);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      font-weight: 700;
+    }
+
+    header a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 580px;
+      margin: auto;
+      padding: 24px 16px;
+    }
+
+    h1 {
+      font-size: 26px;
+      text-align: center;
+      margin: 0 0 10px;
+    }
+
+    .intro {
+      color: #555;
+      text-align: center;
+      line-height: 1.5;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #dce5d8;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,.06);
+    }
+
+    .nota-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .nota-titulo {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .peso {
+      color: #777;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    input[type="number"] {
+      width: 78px;
+      border: 1px solid #c9d9c5;
+      background: #f7faf6;
+      color: var(--verde-escuro);
+      border-radius: 10px;
+      padding: 10px 5px;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--verde);
+      cursor: pointer;
+      height: 26px;
+    }
+
+    .escala {
+      display: flex;
+      justify-content: space-between;
+      color: #777;
+      font-size: 12px;
+    }
+
+    .resultado {
+      text-align: center;
+    }
+
+    .resultado-label {
+      color: #555;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .media {
+      font-size: 48px;
+      font-weight: 800;
+      margin: 8px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 20px;
+      transition: width .15s, background .15s;
+    }
+
+    .situacao {
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 12px;
+    }
+
+    .aprovado {
+      color: #166534;
+      background: #dcfce7;
+    }
+
+    .exame {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
+    .reprovado {
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .nota-necessaria {
+      font-size: 34px;
+      color: #92400e;
+      font-weight: 800;
+      margin: 10px 0;
+    }
+
+    .formula {
+      font-size: 12px;
+      color: #777;
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 14px;
+    }
+
+    .reset {
+      width: 100%;
+      border: 2px solid var(--verde);
+      background: transparent;
+      color: var(--verde-escuro);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reset:active {
+      background: #e1efdc;
+    }
+
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      line-height: 1.6;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a href="./">⬅ Calculadora</a>
+    <span>Simulador de Notas</span>
+  </header>
+
+  <main>
+
+    <h1>🎯 Simulador de Notas</h1>
+
+    <p class="intro">
+      Arraste as barras ou digite suas notas para
+      simular sua situação acadêmica.
+    </p>
+
+    <!-- Primeiro semestre -->
+
+    <section class="card">
+
+      <div class="nota-header">
+
+        <div>
+          <div class="nota-titulo">1º semestre</div>
+          <div class="peso">Peso: 40%</div>
+        </div>
+
+        <input
+          type="number"
+          id="nota1"
+          aria-label="Nota do primeiro semestre"
+          min="0"
+          max="10"
+          step="0.1"
+          value="6.0"
+          inputmode="decimal"
+        >
+
+      </div>
+
+      <input
+        type="range"
+        id="range1"
+        aria-label="Simular primeiro semestre"
+        min="0"
+        max="10"
+        step="0.1"
+        value="6"
+      >
+
+      <div class="escala">
+        <span>0</span>
+        <span>5</span>
+        <span>10</span>
+      </div>
+
+    </section>
+
+    <!-- Segundo semestre -->
+
+    <section class="card">
+
+      <div class="nota-header">
+
+        <div>
+          <div class="nota-titulo">2º semestre</div>
+          <div class="peso">Peso: 60%</div>
+        </div>
+
+        <input
+          type="number"
+          id="nota2"
+          aria-label="Nota do segundo semestre"
+          min="0"
+          max="10"
+          step="0.1"
+          value="7.0"
+          inputmode="decimal"
+        >
+
+      </div>
+
+      <input
+        type="range"
+        id="range2"
+        aria-label="Simular segundo semestre"
+        min="0"
+        max="10"
+        step="0.1"
+        value="7"
+      >
+
+      <div class="escala">
+        <span>0</span>
+        <span>5</span>
+        <span>10</span>
+      </div>
+
+    </section>
+
+    <!-- Média anual -->
+
+    <section class="card resultado" aria-live="polite">
+
+      <div class="resultado-label">
+        Média anual simulada
+      </div>
+
+      <div id="mediaAnual" class="media">
+        6,60
+      </div>
+
+      <div class="progress">
+        <div id="barraAnual" class="progress-fill"></div>
+      </div>
+
+      <div id="situacaoAnual" class="situacao"></div>
+
+      <div class="formula">
+        Média anual = (1º semestre × 0,4)
+        + (2º semestre × 0,6)
+      </div>
+
+    </section>
+
+    <!-- Nota necessária no exame -->
+
+    <section id="exameNecessario" class="card resultado" hidden>
+
+      <div class="resultado-label">
+        Nota mínima necessária no exame
+      </div>
+
+      <div id="notaNecessaria" class="nota-necessaria"></div>
+
+      <div class="formula">
+        Valor arredondado para cima, considerando
+        notas de exame com uma casa decimal.
+      </div>
+
+    </section>
+
+    <!-- Simulação do exame -->
+
+    <section id="simulacaoExame" class="card" hidden>
+
+      <div class="nota-header">
+
+        <div>
+          <div class="nota-titulo">Simular nota do exame</div>
+          <div class="peso">Peso: 40% da média final</div>
+        </div>
+
+        <input
+          type="number"
+          id="notaExame"
+          aria-label="Nota do exame"
+          min="0"
+          max="10"
+          step="0.1"
+          value="5.0"
+          inputmode="decimal"
+        >
+
+      </div>
+
+      <input
+        type="range"
+        id="rangeExame"
+        aria-label="Simular nota do exame"
+        min="0"
+        max="10"
+        step="0.1"
+        value="5"
+      >
+
+      <div class="escala">
+        <span>0</span>
+        <span>5</span>
+        <span>10</span>
+      </div>
+
+      <hr style="
+        border:0;
+        border-top:1px solid #e5e7eb;
+        margin:22px 0;
+      ">
+
+      <div class="resultado" aria-live="polite">
+
+        <div class="resultado-label">
+          Média final após exame
+        </div>
+
+        <div id="mediaFinal" class="media"></div>
+
+        <div class="progress">
+          <div id="barraFinal" class="progress-fill"></div>
+        </div>
+
+        <div id="situacaoFinal" class="situacao"></div>
+
+        <div class="formula">
+          Média final = (média anual × 0,6)
+          + (exame × 0,4)
+        </div>
+
+      </div>
+
+    </section>
+
+    <button class="reset" id="resetBtn">
+      ↻ Reiniciar simulação
+    </button>
+
+    <div class="footer">
+      Os resultados são estimativas e não substituem
+      as notas oficiais registradas no SIGAA.
+      <br><br>
+      aluno.san<br>
+      IFFar – Campus Santo Ângelo
+    </div>
+
+  </main>
+
+  <script>
+
+    const $ = id => document.getElementById(id);
+
+    const VERDE = "#43933C";
+    const AMARELO = "#d97706";
+    const VERMELHO = "#dc2626";
+
+    const EPS = 1e-9;
+
+    function limitar(valor) {
+      const n = Number(
+        String(valor).replace(",", ".")
+      );
+
+      if (!Number.isFinite(n)) return 0;
+
+      return Math.min(10, Math.max(0, n));
+    }
+
+    function formatar(valor, casas = 2) {
+      return valor.toLocaleString("pt-BR", {
+        minimumFractionDigits: casas,
+        maximumFractionDigits: casas
+      });
+    }
+
+    function sincronizar(inputId, rangeId) {
+
+      const input = $(inputId);
+      const range = $(rangeId);
+
+      range.addEventListener("input", () => {
+        input.value = Number(range.value).toFixed(1);
+        calcular();
+      });
+
+      input.addEventListener("input", () => {
+        if (input.value === "") return;
+
+        range.value = limitar(input.value);
+        calcular();
+      });
+
+      input.addEventListener("change", () => {
+        const valor = limitar(input.value);
+
+        input.value = valor.toFixed(1);
+        range.value = input.value;
+
+        calcular();
+      });
+
+    }
+
+    function definirSituacao(
+      elemento,
+      texto,
+      classe
+    ) {
+      elemento.textContent = texto;
+      elemento.className = "situacao " + classe;
+    }
+
+    function atualizarBarra(id, valor, cor) {
+      $(id).style.width = `${limitar(valor) * 10}%`;
+      $(id).style.background = cor;
+    }
+
+    function calcular() {
+
+      const n1 = limitar($("nota1").value);
+      const n2 = limitar($("nota2").value);
+      const ne = limitar($("notaExame").value);
+
+      const ma = n1 * 0.4 + n2 * 0.6;
+      const mf = ma * 0.6 + ne * 0.4;
+
+      $("mediaAnual").textContent = formatar(ma);
+
+      $("exameNecessario").hidden = true;
+      $("simulacaoExame").hidden = true;
+
+      // Aprovação direta
+
+      if (ma + EPS >= 7) {
+
+        $("mediaAnual").style.color = VERDE;
+
+        atualizarBarra("barraAnual", ma, VERDE);
+
+        definirSituacao(
+          $("situacaoAnual"),
+          "✓ Aprovação direta",
+          "aprovado"
+        );
+
+        return;
+      }
+
+      // Média inferior ao mínimo para exame
+
+      if (ma + EPS < 1.7) {
+
+        $("mediaAnual").style.color = VERMELHO;
+
+        atualizarBarra(
+          "barraAnual",
+          ma,
+          VERMELHO
+        );
+
+        definirSituacao(
+          $("situacaoAnual"),
+          "Reprovação — média abaixo de 1,7",
+          "reprovado"
+        );
+
+        return;
+      }
+
+      // Exame necessário
+
+      $("mediaAnual").style.color = AMARELO;
+
+      atualizarBarra(
+        "barraAnual",
+        ma,
+        AMARELO
+      );
+
+      definirSituacao(
+        $("situacaoAnual"),
+        "⚠ Exame necessário",
+        "exame"
+      );
+
+      $("exameNecessario").hidden = false;
+      $("simulacaoExame").hidden = false;
+
+      const minimoExame =
+        (5 - ma * 0.6) / 0.4;
+
+      const minimoArredondado =
+        Math.ceil(minimoExame * 10 - EPS) / 10;
+
+      $("notaNecessaria").textContent =
+        formatar(minimoArredondado, 1);
+
+      $("mediaFinal").textContent =
+        formatar(mf);
+
+      // Resultado após exame
+
+      if (mf + EPS >= 5) {
+
+        $("mediaFinal").style.color = VERDE;
+
+        atualizarBarra(
+          "barraFinal",
+          mf,
+          VERDE
+        );
+
+        definirSituacao(
+          $("situacaoFinal"),
+          "✓ Aprovado após exame",
+          "aprovado"
+        );
+
+      } else {
+
+        $("mediaFinal").style.color = VERMELHO;
+
+        atualizarBarra(
+          "barraFinal",
+          mf,
+          VERMELHO
+        );
+
+        definirSituacao(
+          $("situacaoFinal"),
+          "Reprovado após exame",
+          "reprovado"
+        );
+
+      }
+
+    }
+
+    function reiniciar() {
+
+      $("nota1").value = "6.0";
+      $("range1").value = "6";
+
+      $("nota2").value = "7.0";
+      $("range2").value = "7";
+
+      $("notaExame").value = "5.0";
+      $("rangeExame").value = "5";
+
+      calcular();
+
+    }
+
+    sincronizar("nota1", "range1");
+    sincronizar("nota2", "range2");
+    sincronizar("notaExame", "rangeExame");
+
+    $("resetBtn").addEventListener(
+      "click",
+      reiniciar
+    );
+
+    calcular();
+
+  </script>
+
+</body>
+</html>
